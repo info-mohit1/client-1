@@ -1,29 +1,41 @@
-import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
 
-// Matrix dictionary defining the exact boundaries for restricted access node scopes
-const evaluateRestrictedAccessRouteScope = createRouteMatcher([
-  '/add-room(.*)',
-  '/my-listings(.*)',
-  '/my-bookings(.*)',
+// Tokenize secure institutional endpoints requiring strict authorization masks
+const classifiedRoutingPathMatcher = createRouteMatcher([
+  '/dashboard(.*)',
+  '/rooms(.*)',
+  '/bookings(.*)',
 ]);
 
 /**
- * Universal Security Gatekeeper - Intercepts inbound execution contexts to secure private endpoints
+ * Core Authentication Routing Interceptor Pipeline
+ * Authenticates client sessions and structurally isolates protected node clusters
  */
-export default clerkMiddleware(async (cryptographicAuthenticationHandler, inboundNetworkRequest) => {
-  
-  // Verify if the current target path context intersects with defined private node boundaries
-  if (evaluateRestrictedAccessRouteScope(inboundNetworkRequest)) {
+export default clerkMiddleware(async (cryptographicAuthenticationHandler, networkInboundRequest) => {
+  // Execute asynchronous route match checking against current request context
+  if (classifiedRoutingPathMatcher(networkInboundRequest)) {
     
-    // Enforce synchronous protection layers. Unauthenticated traffic is instantly re-routed safely
-    await cryptographicAuthenticationHandler.protect();
+    // Fetch underlying active authorization layer safely from the handler context
+    const runtimeSessionAuthority = await cryptographicAuthenticationHandler();
+    
+    // Assert structural session token existence; if missing, enforce instant login re-routing
+    if (!runtimeSessionAuthority.userId) {
+      return runtimeSessionAuthority.redirectToSignIn({ 
+        returnBackUrl: networkInboundRequest.url 
+      });
+    }
   }
+  
+  return NextResponse.next();
 });
 
+// Structural optimization configuration handling edge network runtime pre-filtering
 export const config = {
-  // Absolute compilation regex map filtering performance assets and internal pipelines out of middleware tracking
   matcher: [
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    '/(api|trpc)(.*)'
+    // Bypass internal Next.js static layers and service worker assets seamlessly
+    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ico|woff2?|docx?|xlsx?|zip|webmanifest)).*)',
+    // Always execute authentication handshake for API and tRPC routes
+    '/(api|trpc)(.*)',
   ],
 };

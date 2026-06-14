@@ -28,7 +28,7 @@ npm run dev
 ```
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_key
 CLERK_SECRET_KEY=your_clerk_secret
-NEXT_PUBLIC_API_URL=http://localhost:5000
+NEXT_PUBLIC_API_URL=https://server-1-two.vercel.app
 ```
 
 ## Tech Stack

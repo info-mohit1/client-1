@@ -52,19 +52,29 @@ export default function AddRoomPage() {
     
     setSubmissionProcessing(true);
     try {
-      const activeSessionToken = await fetchSecurityToken();
+    
+      const runtimeSessionToken = await fetchSecurityToken();
+      
+      if (!runtimeSessionToken) {
+        throw new Error('Authentication token generation failed. Please re-login.');
+      }
       
       // Enforce default fallback visual matrix if user skips the optional image path
       const structuralPayload = {
-        ...spatialFormState,
+        name: spatialFormState.name,
+        description: spatialFormState.description,
         image: spatialFormState.image.trim() || DISCOVER_CATALOG_IMAGES[0],
+        floor: spatialFormState.floor,
         capacity: parseInt(spatialFormState.capacity, 10),
         hourly_rate: parseFloat(spatialFormState.hourly_rate),
+        amenities: spatialFormState.amenities,
         owner_name: authenticatedUserProfile?.fullName || authenticatedUserProfile?.firstName || 'Anonymous Host',
         owner_email: authenticatedUserProfile?.primaryEmailAddress?.emailAddress || '',
       };
 
-      await createRoom(structuralPayload, activeSessionToken);
+      // 2. Transmit payload and token structurally aligned with lib/api.js interface
+      await createRoom(structuralPayload, runtimeSessionToken);
+      
       toast.success('Room added successfully! 🎉');
       applicationNavigationRouter.push('/my-listings');
     } catch (pipelineExecutionError) {
